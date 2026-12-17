@@ -1,75 +1,47 @@
 "use client";
-import React from "react";
+
+import type { ChangeEvent, Dispatch, SetStateAction } from "react";
 import Dropdown from "./dropdown";
-import { name } from "next/dist/server/ci-info";
 
 interface NavbarProps {
   page: number;
-  setPage: React.Dispatch<React.SetStateAction<number>>;
+  setPage: Dispatch<SetStateAction<number>>;
   total: number;
   limit: number;
   search: string;
-  setSearch: React.Dispatch<React.SetStateAction<string>>;
+  setSearch: Dispatch<SetStateAction<string>>;
   selectedCategory: string;
-  setSelectedCategory: React.Dispatch<React.SetStateAction<string>>;
+  setSelectedCategory: Dispatch<SetStateAction<string>>;
 }
 
-const Navbar = ({
-  page,
-  setPage,
-  total,
-  limit,
-  search,
-  setSearch,
-  selectedCategory,
-  setSelectedCategory,
-}: NavbarProps) => {
+export default function Navbar({
+  page, setPage, total, limit, search, setSearch, selectedCategory, setSelectedCategory,
+}: NavbarProps) {
   const totalPages = Math.ceil(total / limit);
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearch(e.target.value);
-    setPage(0); // reset pagination when searching
-  };
+  const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => setSearch(event.currentTarget.value);
 
   return (
-    <div className="navbar">
-      <input
-        type="search"
-        placeholder="Search an item"
-        name="search"
-        value={search}
-        onChange={handleSearchChange}
-      />
-
+    <nav className="navbar" aria-label="Product filters">
+      <label>
+        <span className="visually-hidden">Search products</span>
+        <input type="search" placeholder="Search products" name="search" value={search} onChange={handleSearchChange} />
+      </label>
       <div className="dropdown">
-        <p>Sort by / Category:</p>
-
+        <label htmlFor="product-category">Category:</label>
         <Dropdown
           selectedCategory={selectedCategory}
-          setSelectedCategory={setSelectedCategory}
-          setPage={setPage}
+          setSelectedCategory={(category) => { setSelectedCategory(category); setPage(0); }}
         />
       </div>
-
-      <div className="pagination">
-        <button
-          disabled={page === 0}
-          onClick={() => {
-            setPage((prev) => prev - 1);
-            console.log(page);
-          }}
-        >
+      <div className="pagination" aria-label="Product pages">
+        <button type="button" disabled={page <= 0} onClick={() => setPage((current) => Math.max(0, current - 1))}>
           Previous
         </button>
-
-        <button
-          disabled={page >= totalPages - 1 || totalPages === 0}
-          onClick={() => setPage((prev) => prev + 1)}
-        >
+        <span aria-live="polite">{totalPages === 0 ? "0 / 0" : `${page + 1} / ${totalPages}`}</span>
+        <button type="button" disabled={totalPages === 0 || page >= totalPages - 1} onClick={() => setPage((current) => Math.min(totalPages - 1, current + 1))}>
           Next
         </button>
       </div>
-    </div>
+    </nav>
   );
-};
-
-export default Navbar;
+}

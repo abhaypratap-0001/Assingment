@@ -98,7 +98,7 @@ const UserRegisterForm = () => {
               id="name"
               type="text"
               name="name"
-              placeholder="e.g. Jane Doe"
+              placeholder="Enter Your Name"
               value={formData.name}
               onChange={handleChange}
             />
@@ -110,7 +110,7 @@ const UserRegisterForm = () => {
               id="email"
               type="email"
               name="email"
-              placeholder="e.g. jane@example.com"
+              placeholder="e.g. Abhay@example.com"
               value={formData.email}
               onChange={handleChange}
             />
@@ -125,7 +125,7 @@ const UserRegisterForm = () => {
                 name="age"
                 min="1"
                 max="120"
-                placeholder="25"
+                placeholder="Enter Your age"
                 value={formData.age}
                 onChange={handleChange}
               />
